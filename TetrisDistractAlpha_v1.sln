@@ -1,0 +1,19 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 2012
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TetrisDistractAlpha_v1", "TetrisDistractAlpha_v1.csproj", "{1E0AD495-424A-4402-86F9-732101C3B154}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+	Debug|Any CPU = Debug|Any CPU
+	ExportDebug|Any CPU = ExportDebug|Any CPU
+	ExportRelease|Any CPU = ExportRelease|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1E0AD495-424A-4402-86F9-732101C3B154}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1E0AD495-424A-4402-86F9-732101C3B154}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1E0AD495-424A-4402-86F9-732101C3B154}.ExportDebug|Any CPU.ActiveCfg = ExportDebug|Any CPU
+		{1E0AD495-424A-4402-86F9-732101C3B154}.ExportDebug|Any CPU.Build.0 = ExportDebug|Any CPU
+		{1E0AD495-424A-4402-86F9-732101C3B154}.ExportRelease|Any CPU.ActiveCfg = ExportRelease|Any CPU
+		{1E0AD495-424A-4402-86F9-732101C3B154}.ExportRelease|Any CPU.Build.0 = ExportRelease|Any CPU
+	EndGlobalSection
+EndGlobal
