@@ -8,7 +8,7 @@ public partial class MainMenu : Control
     public override void _Ready()
     {
         Theme = Ui.Theme();
-        AddChild(Ui.Full(Pal.Bg)); // singular solid-color background, per spec
+        AddChild(Ui.Full(Pal.Bg));
 
         var center = new CenterContainer();
         center.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -22,12 +22,17 @@ public partial class MainMenu : Control
         _title.AddThemeConstantOverride("separation", 0);
         _title.AddChild(Ui.L("TETRIS", 56, Pal.Cyan, HorizontalAlignment.Center));
         _title.AddChild(Ui.L("DISTRACT", 30, Pal.Magenta, HorizontalAlignment.Center));
-        var alpha = Ui.L("A L P H A", 13, Pal.Amber, HorizontalAlignment.Center);
-        _title.AddChild(alpha);
+        _title.AddChild(Ui.L("A L P H A", 13, Pal.Amber, HorizontalAlignment.Center));
         col.AddChild(_title);
 
-        var spacer = new Control { CustomMinimumSize = new Vector2(0, 18) };
-        col.AddChild(spacer);
+        // persistent high score — a new record completely replaces the old one
+        var best = Ui.Panel(Pal.Amber, 12);
+        var bc = new VBoxContainer();
+        bc.AddThemeConstantOverride("separation", 2);
+        bc.AddChild(Ui.L("HIGH SCORE", 12, Pal.Dim, HorizontalAlignment.Center));
+        bc.AddChild(Ui.L(App.I.GetInt("best_score", 0).ToString("N0"), 30, Pal.Amber, HorizontalAlignment.Center));
+        best.AddChild(bc);
+        col.AddChild(best);
 
         var play = Ui.B("▶  PLAY", new Vector2(320, 54));
         play.Pressed += () => App.I.ToGame();
@@ -41,7 +46,7 @@ public partial class MainMenu : Control
         quit.Pressed += () => GetTree().Quit();
         col.AddChild(quit);
 
-        col.AddChild(Ui.L("v1 · foundation · MIT", 12, Pal.Dim, HorizontalAlignment.Center));
+        col.AddChild(Ui.L("v2 · core loop · MIT", 12, Pal.Dim, HorizontalAlignment.Center));
 
         var mute = Ui.MuteButton();
         mute.SetAnchorsPreset(LayoutPreset.TopRight);
@@ -54,7 +59,6 @@ public partial class MainMenu : Control
     public override void _Process(double delta)
     {
         _t += delta;
-        float k = 0.86f + 0.14f * Mathf.Sin((float)_t * 2.2f);
-        _title.Modulate = new Color(1, 1, 1, k);
+        _title.Modulate = new Color(1, 1, 1, 0.86f + 0.14f * Mathf.Sin((float)_t * 2.2f));
     }
 }
