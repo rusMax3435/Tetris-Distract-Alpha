@@ -24,3 +24,14 @@ A/← D/→ move · S/↓ soft · SPACE hard · W/↑/X CW · Z CCW · ESC/P pau
 
 MIT — see LICENSE. All code/audio original; Korobeiniki melody is public domain.
 TETRIS® is a trademark of Tetris Holding; unofficial non-commercial fan demo.
+
+## RUN a game
+1. Download game file and extract it
+2. Open Godot.NET (USE NET VERSION SINCE IT SUPPORTS C#) - Import - Select the extracted folder
+3. Press F5 to Build and play the game.
+
+### Troubleshooting
+- **Won't run / script errors:** you're using the non-.NET Godot build, or skipped the Build step.
+- **No sound:** check the ♪ mute button and Settings → Music / SFX sliders.
+- **Custom GIF not showing:** it must be a real GIF (not a renamed PNG) at the exact path above, inside the same project folder Godot opened. The Output panel prints `[Chaos] ...` lines telling you what loaded.
+- `.godot/`, `bin/`, `obj/` are generated locally and are git-ignored.
