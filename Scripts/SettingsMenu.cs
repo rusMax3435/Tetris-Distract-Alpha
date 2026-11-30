@@ -12,7 +12,7 @@ public partial class SettingsMenu : Control
         AddChild(center);
 
         var panel = Ui.Panel(Pal.Border, 24);
-        panel.CustomMinimumSize = new Vector2(460, 0);
+        panel.CustomMinimumSize = new Vector2(480, 0);
         center.AddChild(panel);
 
         var col = new VBoxContainer();
@@ -27,7 +27,18 @@ public partial class SettingsMenu : Control
         test.Pressed += () => App.I.Sfx("clear");
         col.AddChild(test);
 
-        col.AddChild(Ui.L("All audio is synthesized at runtime — no files needed.", 12, Pal.Dim));
+        // v3: chaos toggle
+        var chaosRow = new HBoxContainer();
+        chaosRow.AddThemeConstantOverride("separation", 12);
+        var cl = Ui.L("DISTRACTIONS", 15, Pal.Magenta);
+        cl.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        var toggle = new CheckButton { ButtonPressed = App.I.GetBool("distractions", true) };
+        toggle.AddThemeColorOverride("font_color", Pal.Magenta);
+        toggle.Toggled += on => { App.I.SetBool("distractions", on); App.I.Save(); };
+        chaosRow.AddChild(cl); chaosRow.AddChild(toggle);
+        col.AddChild(chaosRow);
+
+        col.AddChild(Ui.L("Optional: put your own GIF at\nAssets/Distraction/distraction.gif\n(no file = built-in TV static). F9 in game probably forces an event.", 12, Pal.Dim));
 
         var back = Ui.B("←  BACK  (ESC)", new Vector2(0, 46));
         back.Pressed += Back;

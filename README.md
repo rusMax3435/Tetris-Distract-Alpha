@@ -1,28 +1,26 @@
-# Tetris Distract Alpha — v2 (Main Game Loop)
+# Tetris Distract Alpha — v3 (Final · Chaos Build)
 
-Godot 4.7.2 (.NET) · C#
+Infinite arcade Tetris that gets faster as your score climbs — and randomly
+distracts you. After a short grace period, one of three distractions strikes
+every ~12–22s (faster at higher levels), each announced by a 1s warning:
 
-Tetris Distract Alpha is an infinite arcade Tetris that fights back with random distractions.
-This version contains: 7-bag randomizer, gravity, DAS movement, rotation with wall kicks, ghost piece,
-soft/hard drop, lock delay, line-clear flash, scoring (100/300/500/800 × level,
-+1 soft / +2 hard per cell), score-driven speed (level = 1 + score/1200),
-game over on lockout/spawn block, pause menu, and a persistent high score
-shown in the main menu (new records fully replace the old value).
+1. CONTROLS INVERTED = left/right and rotation directions swap for 6s.
+2. GIF = a ~55% opaque animated GIF OR loud TV static covers the
+   screen for 4.5s (music ducks underneath).
+3. WORLD UPSIDE-DOWN = the whole playfield smoothly flips 180° for 5s.
+
+Extras: HUD chaos status + countdown, pause freezes everything, F9 forces an
+event for testing, Settings toggle to disable distractions, game over instantly
+restores the world.
+
+## Assets (all optional)
+- `Assets/Distraction/distraction.gif` — your GIF (exact name). No file = built-in
+  procedural TV static. GIFs are decoded at runtime by Scripts/Chaos/GifDecoder.cs.
+- `Assets/Audio/music.ogg` / `noise.ogg` — override synthesized music / static.
+- When exporting: add `*.gif` to Export → Resources → non-resource file filters.
 
 ## Controls
-A/← D/→ move · S/↓ soft drop · SPACE hard drop · W/↑/X rotate CW · Z rotate CCW
-ESC/P pause · R restart
+A/← D/→ move · S/↓ soft · SPACE hard · W/↑/X CW · Z CCW · ESC/P pause · R restart · F9 test event
 
-## Run
-Godot 4.7.2 (.NET) → Build → F5. No external assets required.
-
-## Versions
-- v1: menu / board / settings + audio  ← (Finished)
-- v2: full Tetris loop, scoring, speed scaling, persistent high score (Current Version)
-- v3: random distractions (inverted controls, noisy GIF takeover, 180° flip) (Planned)
-
-## License
-MIT — see LICENSE. All code and synthesized audio are original.
-The Korobeiniki folk melody used for the music is public domain.
-TETRIS® is a trademark of Tetris Holding; this is an unofficial,
-non-commercial fan-made learning demo.
+MIT — see LICENSE. All code/audio original; Korobeiniki melody is public domain.
+TETRIS® is a trademark of Tetris Holding; unofficial non-commercial fan demo.

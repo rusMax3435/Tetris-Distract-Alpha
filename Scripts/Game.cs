@@ -7,7 +7,6 @@ public partial class Game : Control
 {
     enum St { Play, Clear, Over }
 
-    // model / state
     readonly BoardModel _board = new();
     readonly List<int> _queue = new();
     readonly Random _rng = new();
@@ -20,12 +19,13 @@ public partial class Game : Control
     int _score, _lines, _level = 1, _startBest;
     float _shake;
 
-    // ui
     Control _gameLayer, _pauseOv, _overOv;
     BoardView _view;
     readonly PiecePreview[] _next = new PiecePreview[3];
     Label _scoreL, _bestL, _levelL, _linesL, _speedL, _toastL;
     Label _overScore, _overBest, _overLines, _overLevel, _overRecord;
+
+    DistractionManager _chaos; // v3
 
     double GravitySec => Math.Max(0.06, 0.8 * Math.Pow(0.85, _level - 1));
     Vector2I[] CurCells => Tetrominoes.Cells[_type][_rot];
@@ -35,7 +35,7 @@ public partial class Game : Control
     {
         Theme = Ui.Theme();
         _startBest = App.I.GetInt("best_score", 0);
-        AddChild(Ui.Full(Pal.Bg));
+        AddChild(Ui.Full(Pal.Bg)); // static bg UNDER the rotating layer → no corner gaps mid-flip
 
         _gameLayer = new Control { MouseFilter = MouseFilterEnum.Ignore };
         _gameLayer.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -73,8 +73,14 @@ public partial class Game : Control
             p.AddChild(_next[i]);
             panel.AddChild(p);
         }
-        panel.AddChild(new Control { CustomMinimumSize = new Vector2(0, 6) });
-        panel.AddChild(Ui.L("◀ ▶ move · ▲/X rotate · Z ccw\n▼ soft · SPACE hard · ESC pause", 12, Pal.Dim));
+
+        // v3: chaos status chip slot (filled by the manager)
+        var chipSlot = new VBoxContainer();
+        chipSlot.AddThemeConstantOverride("separation", 4);
+        chipSlot.CustomMinimumSize = new Vector2(0, 34);
+        panel.AddChild(chipSlot);
+
+        panel.AddChild(Ui.L("A D move · W rotate · S ccw\n▼ soft · SPACE hard · ESC pause\nF9 force a distraction (test)", 12, Pal.Dim));
 
         var title = Ui.L("TETRIS DISTRACT ALPHA", 14, Pal.Dim);
         title.SetAnchorsPreset(LayoutPreset.TopLeft);
@@ -92,6 +98,12 @@ public partial class Game : Control
         pauseBtn.Pressed += TogglePause;
         buttons.AddChild(pauseBtn);
 
+        // v3: unrotated layer for the GIF overlay + warning banner,
+        // added BEFORE toast/pause/game-over so menus always sit on top.
+        var chaosLayer = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        chaosLayer.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(chaosLayer);
+
         var toastWrap = new CenterContainer { MouseFilter = MouseFilterEnum.Ignore };
         toastWrap.SetAnchorsPreset(LayoutPreset.TopWide);
         toastWrap.OffsetTop = 88; toastWrap.OffsetBottom = 130;
@@ -102,6 +114,11 @@ public partial class Game : Control
 
         BuildPauseOverlay();
         BuildOverOverlay();
+
+        // v3: chaos engine
+        _chaos = new DistractionManager();
+        AddChild(_chaos);
+        _chaos.Init(_gameLayer, chaosLayer, chipSlot, Toast);
 
         SpawnNext();
         UpdateHud();
@@ -120,6 +137,7 @@ public partial class Game : Control
         col.AddChild(Ui.L("PAUSED", 28, Pal.Cyan));
         col.AddChild(Ui.VolumeRow("Music", "music_vol", 0.7f));
         col.AddChild(Ui.VolumeRow("SFX", "sfx_vol", 0.9f));
+        col.AddChild(Ui.L("Distractions are frozen while paused btw.", 12, Pal.Dim));
         var resume = Ui.B("RESUME  (ESC)", new Vector2(0, 46)); resume.FocusMode = FocusModeEnum.None;
         resume.Pressed += TogglePause; col.AddChild(resume);
         var restart = Ui.B("RESTART  (R)", new Vector2(0, 42)); restart.FocusMode = FocusModeEnum.None;
@@ -139,7 +157,7 @@ public partial class Game : Control
         var p = Ui.Panel(Pal.Red, 24); p.CustomMinimumSize = new Vector2(420, 0); c.AddChild(p);
         var col = new VBoxContainer(); col.AddThemeConstantOverride("separation", 12); p.AddChild(col);
         col.AddChild(Ui.L("GAME OVER", 34, Pal.Red));
-        _overRecord = Ui.L("★ NEW RECORD! ★", 20, Pal.Amber); _overRecord.Visible = false; col.AddChild(_overRecord);
+        _overRecord = Ui.L(" NEW RECORD! ", 20, Pal.Amber); _overRecord.Visible = false; col.AddChild(_overRecord);
         _overScore = Ui.L("", 22, Pal.Text); col.AddChild(_overScore);
         _overBest = Ui.L("", 16, Pal.Dim); col.AddChild(_overBest);
         _overLines = Ui.L("", 16, Pal.Text); col.AddChild(_overLines);
@@ -150,10 +168,11 @@ public partial class Game : Control
         menu.Pressed += () => App.I.ToMenu(); col.AddChild(menu);
     }
 
-    // ---------------- main loop ----------------
     public override void _Process(double dd)
     {
         float dt = (float)dd;
+
+        _gameLayer.PivotOffset = _gameLayer.Size / 2; // v3: rotation pivot stays centered
 
         _shake = Mathf.Max(0, _shake - dt * 30);
         _view.ShakeOffset = _shake > 0
@@ -177,6 +196,11 @@ public partial class Game : Control
             _view.Refresh();
             return;
         }
+
+        // v3: advance chaos + test key + reactive board border
+        _chaos.Tick(dt, _level);
+        if (Input.IsActionJustPressed("force_chaos")) _chaos.Force();
+        _view.Border = _chaos.BorderColor;
 
         if (_st == St.Clear)
         {
@@ -206,8 +230,11 @@ public partial class Game : Control
 
     void HandleInput(float dt)
     {
-        // DAS / ARR horizontal movement
+        bool inv = _chaos.Inverted; // v3: distraction #1 — inverted controls
+
         int dir = (Input.IsActionPressed("move_right") ? 1 : 0) - (Input.IsActionPressed("move_left") ? 1 : 0);
+        if (inv) dir = -dir;
+
         if (dir != _dasDir)
         {
             _dasDir = dir; _dasT = 0; _arrT = 0;
@@ -223,8 +250,11 @@ public partial class Game : Control
             }
         }
 
-        if (Input.IsActionJustPressed("rotate_cw")) TryRotate(1);
-        if (Input.IsActionJustPressed("rotate_ccw")) TryRotate(-1);
+        bool cw = Input.IsActionJustPressed("rotate_cw");
+        bool ccw = Input.IsActionJustPressed("rotate_ccw");
+        if (inv) (cw, ccw) = (ccw, cw);
+        if (cw) TryRotate(1);
+        if (ccw) TryRotate(-1);
 
         if (Input.IsActionJustPressed("hard_drop"))
         {
@@ -273,7 +303,7 @@ public partial class Game : Control
     {
         if (_st != St.Play) return;
         int nr = (_rot + dir + 4) % 4;
-        var kicks = _type == 1 ? new[] { Vector2I.Zero } : Tetrominoes.Kicks; // O needs none
+        var kicks = _type == 1 ? new[] { Vector2I.Zero } : Tetrominoes.Kicks;
         foreach (var k in kicks)
         {
             if (Can(_x + k.X, _y + k.Y, nr))
@@ -326,7 +356,7 @@ public partial class Game : Control
 
     void RefillQueue()
     {
-        if (_queue.Count < 7) // 7-bag randomizer
+        if (_queue.Count < 7)
             _queue.AddRange(Enumerable.Range(0, 7).OrderBy(_ => _rng.Next()));
     }
 
@@ -341,7 +371,7 @@ public partial class Game : Control
 
     void RecomputeLevel()
     {
-        int nl = 1 + _score / 1200; // difficulty is driven by score, per spec
+        int nl = 1 + _score / 1200;
         if (nl > _level)
         {
             _level = nl;
@@ -353,7 +383,9 @@ public partial class Game : Control
     void DoGameOver()
     {
         _st = St.Over;
+        _chaos.Cancel(); // v3: instantly restore the world, stop noise
         _view.ShowCurrent = false;
+        _view.Border = Pal.Cyan;
         _shake = 10;
         App.I.Sfx("over");
         App.I.SubmitScore(_score);
@@ -370,6 +402,7 @@ public partial class Game : Control
         if (_st == St.Over) return;
         _paused = !_paused;
         _pauseOv.Visible = _paused;
+        _chaos.SetPaused(_paused); // v3: freezes timers + pauses the static noise
     }
 
     void Restart() => GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
@@ -400,6 +433,7 @@ public partial class Game : Control
 
     public override void _ExitTree()
     {
+        App.I?.DuckMusic(false);
         App.I?.SubmitScore(_score);
         App.I?.Save();
     }

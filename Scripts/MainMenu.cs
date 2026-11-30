@@ -14,7 +14,7 @@ public partial class MainMenu : Control
         center.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(center);
 
-        var col = new VBoxContainer { CustomMinimumSize = new Vector2(320, 0) };
+        var col = new VBoxContainer { CustomMinimumSize = new Vector2(340, 0) };
         col.AddThemeConstantOverride("separation", 14);
         center.AddChild(col);
 
@@ -25,7 +25,8 @@ public partial class MainMenu : Control
         _title.AddChild(Ui.L("A L P H A", 13, Pal.Amber, HorizontalAlignment.Center));
         col.AddChild(_title);
 
-        // persistent high score — a new record completely replaces the old one
+        col.AddChild(Ui.L("an infinite arcade that fights back", 13, Pal.Dim, HorizontalAlignment.Center));
+
         var best = Ui.Panel(Pal.Amber, 12);
         var bc = new VBoxContainer();
         bc.AddThemeConstantOverride("separation", 2);
@@ -34,19 +35,19 @@ public partial class MainMenu : Control
         best.AddChild(bc);
         col.AddChild(best);
 
-        var play = Ui.B("▶  PLAY", new Vector2(320, 54));
+        var play = Ui.B("▶  PLAY", new Vector2(340, 54));
         play.Pressed += () => App.I.ToGame();
         col.AddChild(play);
 
-        var settings = Ui.B("SETTINGS", new Vector2(320, 48));
+        var settings = Ui.B("SETTINGS", new Vector2(340, 48));
         settings.Pressed += () => App.I.ToSettings();
         col.AddChild(settings);
 
-        var quit = Ui.B("QUIT", new Vector2(320, 48));
+        var quit = Ui.B("QUIT", new Vector2(340, 48));
         quit.Pressed += () => GetTree().Quit();
         col.AddChild(quit);
 
-        col.AddChild(Ui.L("v2 · core loop · MIT", 12, Pal.Dim, HorizontalAlignment.Center));
+        col.AddChild(Ui.L("v3 · chaos build · MIT", 12, Pal.Dim, HorizontalAlignment.Center));
 
         var mute = Ui.MuteButton();
         mute.SetAnchorsPreset(LayoutPreset.TopRight);

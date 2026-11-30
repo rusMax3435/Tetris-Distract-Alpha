@@ -16,7 +16,7 @@ public partial class App : Node
     int _poolIndex, _musicBus, _sfxBus;
     bool _ducked;
 
-    public AudioStreamWav NoiseLoop => _sfx["noise"];
+    public AudioStream NoiseLoop { get; private set; }
 
     public override void _Ready()
     {
@@ -25,6 +25,7 @@ public partial class App : Node
 
         EnsureBuses();
         _sfx = AudioSynth.BuildSfx();
+        NoiseLoop = _sfx["noise"];
         LoadUserAudioOverrides();
 
         _music = new AudioStreamPlayer { Bus = "Music", Stream = _userMusic ?? (AudioStream)AudioSynth.BuildTheme() };
@@ -113,7 +114,11 @@ AudioStream _userMusic;
             try
             {
                 var s = ResourceLoader.Load<AudioStream>(np);
-                if (s is AudioStreamWav w) { w.LoopMode = AudioStreamWav.LoopModeEnum.Forward; w.LoopEnd = w.Data.Length / 2; _sfx["noise"] = w; return; }
+                if (s == null) continue;
+                MakeLoop(s);          // handles ogg / mp3 / wav looping
+                NoiseLoop = s;
+                GD.Print($"[Chaos] noise override loaded: {np}");
+                return;
             }
             catch { }
         }
