@@ -27,7 +27,7 @@ TETRIS® is a trademark of Tetris Holding; unofficial non-commercial fan demo.
 
 ## RUN a game
 1. Download game file and extract it
-2. Open Godot.NET (USE NET VERSION SINCE IT SUPPORTS C#) - Import - Select the extracted folder
+2. Open Godot.NET (USE .NET SDK 8+ VERSION SINCE IT SUPPORTS C#) - Import - Select the extracted folder
 3. Press F5 to Build and play the game.
 
 ### Troubleshooting

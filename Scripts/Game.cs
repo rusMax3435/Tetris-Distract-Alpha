@@ -80,7 +80,7 @@ public partial class Game : Control
         chipSlot.CustomMinimumSize = new Vector2(0, 34);
         panel.AddChild(chipSlot);
 
-        panel.AddChild(Ui.L("A D move · W rotate · S ccw\n▼ soft · SPACE hard · ESC pause\nF9 force a distraction (test)", 12, Pal.Dim));
+        panel.AddChild(Ui.L("A D move · W rotate (R) · Z rotate (L)· S soft land\n · SPACE hard · ESC pause\nF9 force a distraction (test)", 12, Pal.Dim));
 
         var title = Ui.L("TETRIS DISTRACT ALPHA", 14, Pal.Dim);
         title.SetAnchorsPreset(LayoutPreset.TopLeft);
